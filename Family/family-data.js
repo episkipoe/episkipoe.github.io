@@ -1,9 +1,10 @@
 window.FAMILY_MEMBERS = [
   {
     id: 1,
-    name: "Gilbert Bennett",
+    name: "Gilbert Lewis Bennett",
     gender: "M",
     family: "Bennett",
+    deathDate: "2014-08-28",
     partnerId: 2,
     parent1Id: 236,
     parent2Id: null
@@ -13,6 +14,7 @@ window.FAMILY_MEMBERS = [
     name: "Carolyn Bennett",
     gender: "F",
     family: "Bennett",
+    deathDate: "2005-04-04",
     partnerId: 1,
     parent1Id: null,
     parent2Id: null

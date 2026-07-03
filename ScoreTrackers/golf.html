@@ -501,7 +501,7 @@
         </label>
         <label>
           Starting Dealer
-          <select id="startingDealer"></select>
+          <select id="startingDealer" onchange="startingDealer = readStartingDealer()"></select>
         </label>
         <label>
           Game Type
@@ -514,6 +514,7 @@
       </div>
       <div class="setup-actions">
         <button type="button" onclick="startNewGame()">New Game</button>
+        <button id="applySettingsButton" class="secondary" type="button" onclick="applyGameSettings()">Save Changes</button>
         <button class="secondary" type="button" onclick="removePlayer()">Remove Player</button>
       </div>
     </section>
@@ -620,13 +621,15 @@
       const dealerSelect = document.getElementById('startingDealer');
       if (!dealerSelect) return;
       const names = readPlayerNames();
+      const selectedDealer = clampNumber(dealerSelect.value, 0, names.length - 1, startingDealer);
       dealerSelect.innerHTML = names.map((name, index) => `
-        <option value="${index}" ${index === startingDealer ? 'selected' : ''}>${escapeHtml(name)}</option>
+        <option value="${index}" ${index === selectedDealer ? 'selected' : ''}>${escapeHtml(name)}</option>
       `).join('');
     }
 
     function addPlayer() {
       players = readPlayerNames();
+      startingDealer = readStartingDealer();
       players.push(`Player ${players.length + 1}`);
       renderPlayerFields();
       document.getElementById(`player_${players.length - 1}`).focus();
@@ -634,6 +637,7 @@
 
     function removePlayer() {
       players = readPlayerNames();
+      startingDealer = readStartingDealer();
       if (players.length <= 2) return;
       players.pop();
       startingDealer = Math.min(startingDealer, players.length - 1);
@@ -645,13 +649,30 @@
         .map((input, index) => input.value.trim() || `Player ${index + 1}`);
     }
 
+    function readStartingDealer() {
+      return clampNumber(document.getElementById('startingDealer').value, 0, Math.max(0, players.length - 1), 0);
+    }
+
     function startNewGame() {
       players = readPlayerNames();
       holeCount = clampNumber(document.getElementById('holeCount').value, 1, 36, 9);
-      startingDealer = clampNumber(document.getElementById('startingDealer').value, 0, players.length - 1, 0);
+      startingDealer = readStartingDealer();
       gameType = document.getElementById('gameType').value;
       scores = {};
       calculatorSlots = Array(getCalculatorSlotCount()).fill('');
+      document.body.classList.add('game-active');
+      renderTable();
+      renderCalculator();
+      saveGame();
+      jumpToCurrentHole();
+    }
+
+    function applyGameSettings() {
+      players = readPlayerNames();
+      holeCount = clampNumber(document.getElementById('holeCount').value, 1, 36, 9);
+      startingDealer = readStartingDealer();
+      gameType = document.getElementById('gameType').value;
+      scores = pruneScores(scores);
       document.body.classList.add('game-active');
       renderTable();
       renderCalculator();
@@ -663,6 +684,7 @@
       renderPlayerFields();
       document.getElementById('holeCount').value = holeCount;
       document.getElementById('gameType').value = gameType;
+      document.getElementById('applySettingsButton').hidden = !document.body.classList.contains('game-active');
       document.body.classList.remove('game-active');
       saveGame();
     }
@@ -679,6 +701,7 @@
       renderPlayerFields();
       document.getElementById('holeCount').value = holeCount;
       document.getElementById('gameType').value = gameType;
+      document.getElementById('applySettingsButton').hidden = true;
     }
 
     function renderTable() {
@@ -788,6 +811,16 @@
 
     function scoreKey(holeIndex, playerIndex) {
       return `score_${holeIndex}_${playerIndex}`;
+    }
+
+    function pruneScores(sourceScores) {
+      return Object.fromEntries(Object.entries(sourceScores).filter(([key]) => {
+        const match = /^score_(\d+)_(\d+)$/.exec(key);
+        if (!match) return false;
+        const holeIndex = Number(match[1]);
+        const playerIndex = Number(match[2]);
+        return holeIndex < holeCount && playerIndex < players.length;
+      }));
     }
 
     function gameTypeLabel() {
@@ -901,6 +934,7 @@
       renderPlayerFields();
       document.getElementById('holeCount').value = holeCount;
       document.getElementById('gameType').value = gameType;
+      document.getElementById('applySettingsButton').hidden = !document.body.classList.contains('game-active');
       if (document.body.classList.contains('game-active')) renderTable();
       renderCalculator();
     }

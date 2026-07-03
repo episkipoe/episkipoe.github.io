@@ -73,6 +73,7 @@
   let comparisonId = null;
   let touchRelationSourceId = null;
   let touchRelationTargetId = null;
+  let touchTapCandidate = null;
   let suppressClickUntil = 0;
   let searchTerm = "";
   let activeGeneration = "all";
@@ -167,6 +168,8 @@
           .attr("tabindex", 0)
           .attr("role", "button")
           .attr("aria-label", (d) => `Select ${d.name}`)
+          .on("pointerdown", (event, d) => startTouchTap(event, d.id))
+          .on("pointerup", (event, d) => finishTouchTap(event, d.id))
           .on("click", (event, d) => selectPerson(event, d.id))
           .on("keydown", (event, d) => {
             if (event.key === "Enter" || event.key === " ") {
@@ -1011,9 +1014,8 @@
     if (isTouchGesture(event)) {
       touchRelationSourceId = d.id;
       touchRelationTargetId = null;
-      selectedId = d.id;
       comparisonId = null;
-      applyState();
+      updateSelection(d.id, { center: false });
       return;
     }
     if (!event.active) simulation.alphaTarget(0.25).restart();
@@ -1044,6 +1046,29 @@
     }
     if (!event.active) simulation.alphaTarget(0);
     d.fx = event.x;
+  }
+
+  function startTouchTap(event, id) {
+    if (event.pointerType !== "touch") return;
+    touchTapCandidate = {
+      id,
+      x: event.clientX,
+      y: event.clientY,
+      time: Date.now()
+    };
+  }
+
+  function finishTouchTap(event, id) {
+    if (event.pointerType !== "touch" || !touchTapCandidate || touchTapCandidate.id !== id) return;
+    const dx = event.clientX - touchTapCandidate.x;
+    const dy = event.clientY - touchTapCandidate.y;
+    const elapsed = Date.now() - touchTapCandidate.time;
+    const isTap = Math.hypot(dx, dy) < 12 && elapsed < 650;
+    touchTapCandidate = null;
+    if (!isTap) return;
+    event.stopPropagation();
+    comparisonId = null;
+    updateSelection(id, { center: false });
   }
 
   function isTouchGesture(event) {
