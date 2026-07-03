@@ -409,6 +409,11 @@
       opacity: 0.18;
     }
 
+    .person-node.is-hidden,
+    .link.is-hidden {
+      display: none;
+    }
+
     @media (max-width: 860px) {
       .page {
         grid-template-columns: 1fr;
@@ -435,7 +440,6 @@
 <body>
   <main class="page">
     <aside class="sidebar" aria-label="Family tree controls">
-      <a class="nav" href="index.html">Back to Family</a>
       <header>
         <h1>Family Tree</h1>
         <p class="intro"></p>

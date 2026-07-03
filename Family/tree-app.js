@@ -57,6 +57,11 @@
   }));
 
   const links = [...parentLinks, ...partnerLinks];
+  const defaultCollapsedIds = new Set(
+    nodes
+      .filter(isDefaultCollapsedOrthBranch)
+      .map((node) => node.id)
+  );
   const zoom = d3.zoom().scaleExtent([0.28, 2.6]).on("zoom", (event) => {
     viewport.attr("transform", event.transform);
   });
@@ -254,11 +259,13 @@
       const matched = matchedIds.has(d.id);
       const visible = visibleIds.has(d.id);
       const connected = connectedIds.has(d.id);
+      const collapsed = isCollapsedByDefault(d, connectedIds, isSearching);
       d3.select(this)
         .classed("is-selected", d.id === selectedId || d.id === comparisonId)
         .classed("is-match", Boolean(isSearching && matched))
+        .classed("is-hidden", collapsed)
         .classed("is-dimmed", isSearching ? !matched : !visible || !connected)
-        .attr("aria-hidden", visible ? "false" : "true");
+        .attr("aria-hidden", visible && !collapsed ? "false" : "true");
     });
 
     linkLayer.selectAll("line").each(function (d) {
@@ -267,7 +274,11 @@
       const visible = visibleIds.has(sourceId) && visibleIds.has(targetId);
       const connected = connectedIds.has(sourceId) && connectedIds.has(targetId);
       const searchConnected = matchedIds.has(sourceId) || matchedIds.has(targetId);
-      d3.select(this).classed("is-dimmed", isSearching ? !searchConnected : !visible || !connected);
+      const collapsed = isCollapsedByDefault(nodeById.get(sourceId), connectedIds, isSearching)
+        || isCollapsedByDefault(nodeById.get(targetId), connectedIds, isSearching);
+      d3.select(this)
+        .classed("is-hidden", collapsed)
+        .classed("is-dimmed", isSearching ? !searchConnected : !visible || !connected);
     });
 
     updateStats(isSearching ? matchedIds : visibleIds);
@@ -513,6 +524,20 @@
         .filter((node) => !searchTerm || node.name.toLowerCase().includes(searchTerm))
         .map((node) => node.id)
     );
+  }
+
+  function isCollapsedByDefault(node, connectedIds, isSearching) {
+    if (!node || !defaultCollapsedIds.has(node.id)) return false;
+    if (isSearching || activeGeneration !== "all") return false;
+    return selectedId === null || !connectedIds.has(node.id);
+  }
+
+  function isDefaultCollapsedOrthBranch(node) {
+    if (node.id === 4) return false;
+    const lucileParents = [228, 229];
+    if (lucileParents.includes(node.id)) return false;
+    const parents = parentIds(node);
+    return parents.some((id) => lucileParents.includes(id));
   }
 
   function matchingNodeIds() {

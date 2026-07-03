@@ -4,7 +4,8 @@ window.FAMILY_MEMBERS = [
     name: "Gilbert Bennett",
     gender: "M",
     family: "Bennett",
-    parent1Id: null,
+    partnerId: 2,
+    parent1Id: 236,
     parent2Id: null
   },
   {
@@ -12,6 +13,7 @@ window.FAMILY_MEMBERS = [
     name: "Carolyn Bennett",
     gender: "F",
     family: "Bennett",
+    partnerId: 1,
     parent1Id: null,
     parent2Id: null
   },
@@ -29,15 +31,15 @@ window.FAMILY_MEMBERS = [
   },
   {
     id: 4,
-    name: "Lucile Marie Orth",
+    name: "Lucile Marie Reynolds",
     gender: "F",
-    family: "Reynolds",
+    family: "Orth",
     birthDate: "1927-12-04",
     deathDate: "2009-11-29",
     marriageDate: "1951-04-06",
     partnerId: 3,
-    parent1Id: null,
-    parent2Id: null
+    parent1Id: 228,
+    parent2Id: 229
   },
   {
     id: 5,
@@ -928,5 +930,93 @@ window.FAMILY_MEMBERS = [
     birthDate: "2023-05-08",
     parent1Id: 225,
     parent2Id: 214
-  }
+  },
+  {
+    id: 228,
+    name: "Theodore Orth",
+    gender: "M",
+    family: "Orth",
+    birthDate: "1886-11-20",
+    deathDate: "1970-09-19",
+    marriageDate: "1923-06-19",
+    partnerId: 229,
+    parent1Id: null,
+    parent2Id: null
+  },
+  {
+    id: 229,
+    name: "Emma Orth",
+    gender: "F",
+    family: "Thorman",
+    deathDate: "1981-05-07",
+    marriageDate: "1923-06-19",
+    partnerId: 228,
+    parent1Id: null,
+    parent2Id: null
+  },
+  {
+    id: 230,
+    name: "Leona Carlson",
+    gender: "F",
+    family: "Orth",
+    birthDate: "1924-04-27",
+    deathDate: "1987-04-03",
+    parent1Id: 228,
+    parent2Id: 229
+  },
+  {
+    id: 231,
+    name: "Donald Orth",
+    gender: "M",
+    family: "Orth",
+    birthDate: "1926-03-24",
+    deathDate: "1993-07-27",
+    parent1Id: 228,
+    parent2Id: 229
+  },
+  {
+    id: 232,
+    name: "Arlene Rodd",
+    gender: "F",
+    family: "Orth",
+    birthDate: "1931-02-10",
+    parent1Id: 229,
+    parent2Id: 228
+  },
+  {
+    id: 233,
+    name: "Robert Orth",
+    gender: "M",
+    family: "Orth",
+    birthDate: "1932-08-17",
+    parent1Id: 229,
+    parent2Id: 228
+  },
+  {
+    id: 234,
+    name: "Gary Orth",
+    gender: "M",
+    family: "Orth",
+    birthDate: "1938-04-28",
+    parent1Id: 229,
+    parent2Id: 228
+  },
+  {
+    id: 235,
+    name: "Bonniebell Jean Carlson",
+    gender: "F",
+    family: "Orth",
+    birthDate: "1944-02-03",
+    parent1Id: 230,
+    parent2Id: null
+  },
+  {
+    id: 236,
+    name: "Lewis Gilbert Bennett",
+    gender: "M",
+    family: "Bennett",
+    birthDate: "1860-08-27",
+    parent1Id: null,
+    parent2Id: null
+  },
 ];
