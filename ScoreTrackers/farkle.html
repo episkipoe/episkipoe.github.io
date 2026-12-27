@@ -13,7 +13,10 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; color: var(--ink); background: radial-gradient(circle at top, #fff9ed, var(--page) 40rem); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    main { width: min(920px, calc(100vw - 24px)); margin: 0 auto; padding: 24px 0 48px; }
+    body { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); height: 100vh; height: 100dvh; overflow: hidden; }
+    .scoresheet { min-width: 0; min-height: 0; margin: 0; padding: 16px; display: flex; align-items: center; justify-content: center; }
+    .scoresheet img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    main { width: 100%; max-width: 944px; min-width: 0; min-height: 0; margin: 0 auto; padding: 24px 12px 48px; overflow-y: auto; scrollbar-gutter: stable; }
     header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
     h1, h2, p { margin-top: 0; }
     h1 { margin-bottom: 4px; font-size: clamp(2rem, 7vw, 3.5rem); line-height: 1; }
@@ -25,7 +28,7 @@
     .player-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 18px 0; }
     .settings { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 12px; margin-bottom: 18px; }
     label { display: grid; gap: 6px; color: var(--muted); font-size: .85rem; font-weight: 800; }
-    input { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; color: var(--ink); font: inherit; }
+    input { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; color: var(--ink); font: inherit; }
     button { min-height: 42px; border: 0; border-radius: 8px; padding: 0 16px; background: var(--red); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
     button:hover { background: var(--red-dark); }
     button.secondary { border: 1px solid var(--line); background: #fff; color: var(--ink); }
@@ -69,9 +72,22 @@
     .footer-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 12px; border-top: 1px solid var(--line); background: #fbf7f1; }
     .winner-banner { display: none; padding: 16px; background: var(--green-soft); color: var(--green); text-align: center; font-size: 1.2rem; font-weight: 900; }
     .winner-banner.show { display: block; }
+    .score-chart { padding: 20px; border-top: 1px solid var(--line); }
+    .score-chart h2 { margin-bottom: 4px; font-size: 1.1rem; }
+    .chart-description { color: var(--muted); font-size: .85rem; }
+    .score-chart svg { display: block; width: 100%; height: auto; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 0; margin: 12px 0 0; list-style: none; }
+    .chart-legend li { display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; min-width: 0; }
+    .chart-swatch { flex-shrink: 0; width: 18px; height: 4px; background: var(--player-color); }
     .note { margin: 10px 0 0; color: var(--muted); font-size: .82rem; text-align: center; }
+    @media (max-width: 1100px) {
+      .game-body { grid-template-columns: 1fr; }
+      .turn-panel { border-right: 0; border-bottom: 1px solid var(--line); }
+    }
     @media (max-width: 700px) {
-      main { width: min(100vw - 10px, 920px); padding: 5px 0; }
+      body { grid-template-columns: minmax(0, .4fr) minmax(0, 1fr); }
+      .scoresheet { padding: 4px; }
+      main { padding: 5px 4px 24px; }
       header { display: none; }
       .game-body { grid-template-columns: 1fr; }
       .turn-panel { border-right: 0; border-bottom: 1px solid var(--line); padding: 14px; }
@@ -86,6 +102,7 @@
   </style>
 </head>
 <body>
+  <aside class="scoresheet" aria-label="Farkle scoring reference"><img src="farkle-scoresheet.png" alt="Farkle scoresheet showing dice combinations and their point values"></aside>
   <main>
     <header><div><h1>Farkle</h1><p class="subtitle">The race to 10,000. Try not to get greedy.</p></div></header>
 
@@ -94,7 +111,6 @@
       <div id="playerFields" class="player-grid"></div>
       <div class="settings">
         <label>Winning score<input id="targetInput" type="number" inputmode="numeric" min="1000" step="500" value="10000"></label>
-        <label>Opening score<input id="openingInput" type="number" inputmode="numeric" min="0" step="50" value="500"></label>
       </div>
       <div class="actions"><button type="button" onclick="startNewGame()">Start Game</button><button class="secondary" type="button" onclick="removePlayer()">Remove Player</button></div>
     </section>
@@ -120,12 +136,18 @@
           </div>
           <div class="custom-row"><input id="customScore" type="number" inputmode="numeric" min="0" step="50" placeholder="Custom score"><button class="secondary" type="button" onclick="setCustomScore()">Set</button></div>
           <div class="turn-actions"><button class="farkle" type="button" onclick="recordTurn(0)">Farkle — 0</button><button class="bank" type="button" onclick="bankTurn()">Bank Score</button></div>
-          <p id="openingNote" class="note"></p>
+          <p id="roundNote" class="note"></p>
         </div>
         <aside class="side"><h2>Scoreboard</h2><ol id="leaderboard" class="leaderboard"></ol></aside>
       </div>
       <div class="history-wrap"><table><thead><tr><th>Turn</th><th>Player</th><th>Scored</th><th>Total</th></tr></thead><tbody id="historyBody"></tbody></table></div>
       <div class="footer-actions"><div><button class="secondary" type="button" onclick="undoTurn()">Undo Last Turn</button> <button class="secondary" type="button" onclick="showSetup()">Edit Players</button></div><button class="danger" type="button" onclick="clearGame()">Clear Game</button></div>
+      <section class="score-chart" aria-labelledby="chartTitle">
+        <h2 id="chartTitle">Score over time</h2>
+        <p class="chart-description">Cumulative scores after each turn.</p>
+        <div id="scoreChart"></div>
+        <ul id="chartLegend" class="chart-legend" aria-label="Players"></ul>
+      </section>
     </section>
   </main>
   <script>
@@ -135,7 +157,6 @@
     let currentPlayerIndex = 0;
     let turnScore = 0;
     let targetScore = 10000;
-    let openingScore = 500;
     let finalStarter = null;
     let gameOver = false;
 
@@ -146,7 +167,7 @@
     function addPlayer() { players = readPlayerNames(); players.push(`Player ${players.length + 1}`); renderPlayerFields(); document.getElementById(`player_${players.length - 1}`).focus(); }
     function removePlayer() { players = readPlayerNames(); if (players.length <= 2) return; players.pop(); renderPlayerFields(); }
     function startNewGame() {
-      players = readPlayerNames(); targetScore = clamp(document.getElementById('targetInput').value, 1000, 100000, 10000); openingScore = clamp(document.getElementById('openingInput').value, 0, targetScore, 500);
+      players = readPlayerNames(); targetScore = clamp(document.getElementById('targetInput').value, 1000, 100000, 10000);
       history = []; currentPlayerIndex = 0; turnScore = 0; finalStarter = null; gameOver = false; document.body.classList.add('game-active'); render(); saveGame();
     }
     function getTotals() { const totals = players.map(() => 0); history.forEach(turn => { totals[turn.playerIndex] += turn.score; }); return totals; }
@@ -154,8 +175,6 @@
     function clearTurn() { turnScore = 0; renderTurn(); saveGame(); }
     function setCustomScore() { const value = Number(document.getElementById('customScore').value); if (!Number.isFinite(value) || value < 0) return; turnScore = Math.floor(value); document.getElementById('customScore').value = ''; renderTurn(); saveGame(); }
     function bankTurn() {
-      const totals = getTotals();
-      if (totals[currentPlayerIndex] === 0 && turnScore < openingScore) { document.getElementById('openingNote').textContent = `${players[currentPlayerIndex]} needs at least ${format(openingScore)} to get on the board.`; return; }
       recordTurn(turnScore);
     }
     function recordTurn(score) {
@@ -176,11 +195,10 @@
       for (let i = 0; i < history.length; i++) if (history[i].total >= targetScore) { finalStarter = history[i].playerIndex; break; }
       render(); saveGame();
     }
-    function render() { renderTurn(); renderStatus(); renderLeaderboard(); renderHistory(); }
+    function render() { renderTurn(); renderStatus(); renderLeaderboard(); renderHistory(); renderScoreChart(); }
     function renderTurn() {
       document.getElementById('turnScore').textContent = format(turnScore);
-      const totals = getTotals();
-      document.getElementById('openingNote').textContent = !gameOver && totals[currentPlayerIndex] === 0 && openingScore > 0 ? `Bank at least ${format(openingScore)} to get on the board.` : finalStarter !== null && !gameOver ? 'Final round — everyone else gets one last turn.' : '';
+      document.getElementById('roundNote').textContent = finalStarter !== null && !gameOver ? 'Final round — everyone else gets one last turn.' : '';
     }
     function renderStatus() {
       const totals = getTotals(); const high = Math.max(...totals);
@@ -198,13 +216,49 @@
     function renderHistory() {
       document.getElementById('historyBody').innerHTML = history.length ? history.slice().reverse().map((turn, reverseIndex) => `<tr><td>${history.length - reverseIndex}</td><td>${escapeHtml(players[turn.playerIndex])}</td><td class="${turn.score === 0 ? 'zero' : ''}">${turn.score === 0 ? 'Farkle' : '+' + format(turn.score)}</td><td>${format(turn.total)}</td></tr>`).join('') : '<tr><td colspan="4">No turns yet.</td></tr>';
     }
-    function showSetup() { players = players.slice(); renderPlayerFields(); document.getElementById('targetInput').value = targetScore; document.getElementById('openingInput').value = openingScore; document.body.classList.remove('game-active'); saveGame(); }
-    function clearGame() { localStorage.removeItem(storageKey); players = ['Player 1', 'Player 2', 'Player 3']; history = []; currentPlayerIndex = 0; turnScore = 0; targetScore = 10000; openingScore = 500; finalStarter = null; gameOver = false; document.body.classList.remove('game-active'); renderPlayerFields(); document.getElementById('targetInput').value = targetScore; document.getElementById('openingInput').value = openingScore; }
-    function saveGame() { localStorage.setItem(storageKey, JSON.stringify({ players, history, currentPlayerIndex, turnScore, targetScore, openingScore, finalStarter, gameOver, active: document.body.classList.contains('game-active') })); }
+    function renderScoreChart() {
+      const colors = players.map((_, index) => index < 8
+        ? ['#a93226', '#2563eb', '#278047', '#8b45ac', '#b36b00', '#007d87', '#c13575', '#596528'][index]
+        : `hsl(${(index * 137.508) % 360}, 65%, 38%)`);
+      const width = 800, height = 320;
+      const left = 66, right = 20, top = 20, bottom = 48;
+      const plotWidth = width - left - right, plotHeight = height - top - bottom;
+      const totals = players.map(() => 0);
+      const series = players.map(() => [0]);
+      history.forEach(turn => {
+        totals[turn.playerIndex] += turn.score;
+        totals.forEach((total, index) => series[index].push(total));
+      });
+      const maxScore = Math.max(100, ...totals);
+      const ceiling = Math.ceil(maxScore / 100) * 100;
+      const x = turn => left + turn / Math.max(1, history.length) * plotWidth;
+      const y = score => top + plotHeight - score / ceiling * plotHeight;
+      let svg = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="scoreChartTitle scoreChartDesc"><title id="scoreChartTitle">Player score history</title><desc id="scoreChartDesc">Cumulative scores by completed turn. ${escapeHtml(players.map((name, index) => `${name}: ${format(totals[index])}`).join('; '))}.</desc>`;
+      for (let tick = 0; tick <= 4; tick++) {
+        const score = ceiling * tick / 4;
+        svg += `<line x1="${left}" y1="${y(score)}" x2="${width - right}" y2="${y(score)}" stroke="#ded4ca"/><text x="${left - 8}" y="${y(score) + 4}" text-anchor="end" fill="#75685e" font-size="12">${format(score)}</text>`;
+      }
+      const tickCount = Math.min(5, history.length);
+      for (let tick = 0; tick <= tickCount; tick++) {
+        const turn = tickCount ? Math.round(tick * history.length / tickCount) : 0;
+        svg += `<text x="${x(turn)}" y="${height - bottom + 20}" text-anchor="middle" fill="#75685e" font-size="12">${turn}</text>`;
+      }
+      series.forEach((scores, index) => {
+        const points = scores.map((score, turn) => `${x(turn)},${y(score)}`).join(' ');
+        svg += `<polyline points="${points}" fill="none" stroke="${colors[index]}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+        svg += `<circle cx="${x(history.length)}" cy="${y(totals[index])}" r="4" fill="${colors[index]}"><title>${escapeHtml(players[index])}: ${format(totals[index])}</title></circle>`;
+      });
+      svg += `<text x="${left + plotWidth / 2}" y="${height - 5}" text-anchor="middle" fill="#75685e" font-size="13">Turn</text></svg>`;
+      document.getElementById('scoreChart').innerHTML = svg;
+      document.getElementById('chartLegend').innerHTML = players.map((name, index) => `<li><span class="chart-swatch" style="--player-color:${colors[index]}"></span>${escapeHtml(name)}</li>`).join('');
+    }
+    function showSetup() { players = players.slice(); renderPlayerFields(); document.getElementById('targetInput').value = targetScore; document.body.classList.remove('game-active'); saveGame(); }
+    function clearGame() { localStorage.removeItem(storageKey); players = ['Player 1', 'Player 2', 'Player 3']; history = []; currentPlayerIndex = 0; turnScore = 0; targetScore = 10000; finalStarter = null; gameOver = false; document.body.classList.remove('game-active'); renderPlayerFields(); document.getElementById('targetInput').value = targetScore; }
+    function saveGame() { localStorage.setItem(storageKey, JSON.stringify({ players, history, currentPlayerIndex, turnScore, targetScore, finalStarter, gameOver, active: document.body.classList.contains('game-active') })); }
     function loadGame() {
       const data = JSON.parse(localStorage.getItem(storageKey) || 'null');
-      if (data) { players = Array.isArray(data.players) && data.players.length >= 2 ? data.players : players; history = Array.isArray(data.history) ? data.history : []; currentPlayerIndex = Number(data.currentPlayerIndex) || 0; turnScore = Number(data.turnScore) || 0; targetScore = Number(data.targetScore) || targetScore; openingScore = Number(data.openingScore) || 0; finalStarter = data.finalStarter ?? null; gameOver = !!data.gameOver; document.body.classList.toggle('game-active', !!data.active); }
-      renderPlayerFields(); document.getElementById('targetInput').value = targetScore; document.getElementById('openingInput').value = openingScore; if (document.body.classList.contains('game-active')) render();
+      if (data) { players = Array.isArray(data.players) && data.players.length >= 2 ? data.players : players; history = Array.isArray(data.history) ? data.history : []; currentPlayerIndex = Number(data.currentPlayerIndex) || 0; turnScore = Number(data.turnScore) || 0; targetScore = Number(data.targetScore) || targetScore; finalStarter = data.finalStarter ?? null; gameOver = !!data.gameOver; document.body.classList.toggle('game-active', !!data.active); }
+      renderPlayerFields(); document.getElementById('targetInput').value = targetScore; if (document.body.classList.contains('game-active')) render();
     }
     function clamp(value, min, max, fallback) { const number = Number(value); return Number.isFinite(number) ? Math.min(max, Math.max(min, Math.floor(number))) : fallback; }
     function format(value) { return Number(value).toLocaleString(); }
