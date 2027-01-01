@@ -64,7 +64,7 @@ window.indexCards = [
     linkText: "DaveCon"
   },
   {
-    href: "Family/tree.html",
+    href: "https://family-4j71.onrender.com",
     type: "Family",
     typeClass: "family",
     title: "Family Tree",
@@ -94,14 +94,6 @@ window.indexCards = [
     title: "Timeline",
     description: "Open the event timeline.",
     linkText: "Open timeline"
-  },
-  {
-    href: "Family/index.html",
-    type: "Family",
-    typeClass: "family",
-    title: "Family",
-    description: "Open the old family section.",
-    linkText: "Open family"
   },
   {
     href: "https://pirate-game-r8xt.onrender.com",
