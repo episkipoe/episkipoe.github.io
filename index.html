@@ -83,6 +83,20 @@
     .project-card:has(.travel) { --accent: var(--blue); }
     .project-card:has(.family) { --accent: #b967ff; }
     .project-card:has(.game) { --accent: var(--gold); }
+    .project-card:has(.davecon) {
+      --accent: var(--gold);
+      grid-column: 1 / -1;
+    }
+
+    .project-card:has(.davecon) a {
+      min-height: 220px;
+      background: linear-gradient(120deg, rgba(255, 49, 88, .16), rgba(9, 14, 22, .96) 55%, rgba(0, 217, 255, .12));
+      box-shadow: 0 0 28px rgba(250, 255, 0, .12);
+    }
+
+    .project-card:has(.davecon) .project-title {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+    }
 
     .project-card a {
       display: grid;

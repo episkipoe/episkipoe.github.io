@@ -1,5 +1,13 @@
 window.indexCards = [
   {
+    href: "https://dave.episkipoe.com/",
+    type: "DaveCon",
+    typeClass: "davecon",
+    title: "Be a Dave.",
+    description: "DaveCon stuff - Be a Dave.",
+    linkText: "Explore DaveCon"
+  },
+  {
     href: "ScoreTrackers/scores.html",
     type: "Score Tracker",
     typeClass: "score",
@@ -54,14 +62,6 @@ window.indexCards = [
     title: "Travel Trivia",
     description: "Random trivia and joke questions from the travel archive.",
     linkText: "Start quiz"
-  },
-  {
-    href: "https://iamdavecon.github.io/",
-    type: "Travel",
-    typeClass: "travel",
-    title: "DaveCon",
-    description: "DaveCon stuff - Be a Dave.",
-    linkText: "DaveCon"
   },
   {
     href: "https://family-4j71.onrender.com",
