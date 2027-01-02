@@ -48,6 +48,38 @@ window.indexCards = [
     linkText: "Choose move"
   },
   {
+    href: "https://family-4j71.onrender.com/games/resolve-signal/resolve-signal.html?placeId=family",
+    type: "Game",
+    typeClass: "game",
+    title: "Resolve the Signal",
+    description: "Share private clues out loud and help the starter pick the matching answer before the timer runs out.",
+    linkText: "Play game"
+  },
+  {
+    href: "https://family-4j71.onrender.com/games/treasure-hold/?placeId=family&mode=create",
+    type: "Game",
+    typeClass: "game",
+    title: "Treasure Hold",
+    description: "Cast six fate dice, bank loot, dodge danger, and see who brings the richest haul back to port.",
+    linkText: "Play game"
+  },
+  {
+    href: "https://family-4j71.onrender.com/games/pirates/pirate-voyage.html?placeId=family&mode=launch",
+    type: "Game",
+    typeClass: "game",
+    title: "Ship Captain Crew",
+    description: "Roll for ship, captain, crew, then score the cargo dice in a fast round-by-round pirate voyage.",
+    linkText: "Play game"
+  },
+  {
+    href: "https://pirate-game-r8xt.onrender.com",
+    type: "Game",
+    typeClass: "game",
+    title: "Pirate Game",
+    description: "Launch the hosted pirate game.",
+    linkText: "Play game"
+  },
+  {
     href: "Travel/index.html",
     type: "Travel",
     typeClass: "travel",
@@ -72,35 +104,11 @@ window.indexCards = [
     linkText: "Open tree"
   },
   {
-    href: "https://family-4j71.onrender.com",
-    type: "Family",
-    typeClass: "family",
-    title: "Family Planner",
-    description: "See past and proposed family gatherings",
-    linkText: "Open planner"
-  },
-  {
     href: "https://docs.google.com/document/d/1MheraoHJP1tndWC4m9XUzVj_G9RDRGpnzEVo5gmw2L4/edit?tab=t.0",
     type: "Family",
     typeClass: "family",
     title: "Family Idioms",
     description: "Stuff we say.",
     linkText: "Open idioms"
-  },
-  {
-    href: "Family/timeline.html",
-    type: "Family",
-    typeClass: "family",
-    title: "Timeline",
-    description: "Open the event timeline.",
-    linkText: "Open timeline"
-  },
-  {
-    href: "https://pirate-game-r8xt.onrender.com",
-    type: "Game",
-    typeClass: "game",
-    title: "Pirate Game",
-    description: "Launch the hosted pirate game.",
-    linkText: "Play game"
   }
 ];
