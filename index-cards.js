@@ -8,6 +8,14 @@ window.indexCards = [
     linkText: "Explore DaveCon"
   },
   {
+    href: "https://games.episkipoe.com/",
+    type: "DaveBox",
+    typeClass: "davecon",
+    title: "",
+    description: "Have Fun",
+    linkText: "Join DaveBox"
+  },
+  {
     href: "ScoreTrackers/scores.html",
     type: "Score Tracker",
     typeClass: "score",
